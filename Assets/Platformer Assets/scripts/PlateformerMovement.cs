@@ -11,11 +11,16 @@ public class Player : MonoBehaviour
     private bool isGrounded = false;
     public Transform groundCheck;
     public float groundCheckRadius = .2f;
-    public LayerMask groundLayer; 
+    public LayerMask groundLayer;
+
+    private Animator animator;
+    private SpriteRenderer sprite; 
 
     void Start()
     {
         rb = GetComponent<Rigidbody2D>();
+        animator = GetComponent<Animator>();
+        sprite = GetComponent<SpriteRenderer>();
     }
 
     void Update()
@@ -28,11 +33,21 @@ public class Player : MonoBehaviour
             (Input.GetKey(KeyCode.A) && !Input.GetKey(KeyCode.D)) //pressing both
           ) moveDir = 0;
 
-        rb.linearVelocity = new Vector2(moveDir * moveSpeed, rb.linearVelocity.y); 
+        rb.linearVelocity = new Vector2(moveDir * moveSpeed, rb.linearVelocity.y);
+        if (rb.linearVelocity.x < 0) sprite.flipX = true;
+        else if (rb.linearVelocity.x > 0) sprite.flipX = false; 
 
-        if(Input.GetKeyDown(KeyCode.Space))
+        animator.SetFloat("Speed", Mathf.Abs( rb.linearVelocity.x));
+        animator.SetBool("IsJump", !isGrounded);
+
+        if(Input.GetKeyDown(KeyCode.Space) && isGrounded)
         {
             rb.linearVelocity = new Vector2(rb.linearVelocity.x, jumpForce);
         }
+    }
+
+    private void FixedUpdate()
+    {
+        isGrounded = Physics2D.OverlapCircle(groundCheck.position, groundCheckRadius, groundLayer);
     }
 }

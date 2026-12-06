@@ -14,13 +14,16 @@ public class Player : MonoBehaviour
     public LayerMask groundLayer;
 
     private Animator animator;
-    private SpriteRenderer sprite; 
+    private SpriteRenderer sprite;
+
+    private Vector3 spawnLocation; 
 
     void Start()
     {
         rb = GetComponent<Rigidbody2D>();
         animator = GetComponent<Animator>();
         sprite = GetComponent<SpriteRenderer>();
+        spawnLocation = transform.position; 
     }
 
     void Update()
@@ -44,10 +47,21 @@ public class Player : MonoBehaviour
         {
             rb.linearVelocity = new Vector2(rb.linearVelocity.x, jumpForce);
         }
+
+        if(transform.position.y < -7)
+        {
+            transform.position = spawnLocation;
+        }
     }
 
     private void FixedUpdate()
     {
         isGrounded = Physics2D.OverlapCircle(groundCheck.position, groundCheckRadius, groundLayer);
+    }
+
+    private void OnTriggerEnter2D(Collider2D collision)
+    {
+        if(collision.gameObject.CompareTag("Coin"))
+            Destroy(collision.gameObject);
     }
 }

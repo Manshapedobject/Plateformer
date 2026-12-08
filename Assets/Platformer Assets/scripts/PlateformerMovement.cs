@@ -10,10 +10,12 @@ public class Player : MonoBehaviour
     private Rigidbody2D rb;
 
     private bool isGrounded = false;
+    private bool onPlateform = false; 
     private bool gettingKnockback = false;
     public Transform groundCheck;
     public float groundCheckRadius = .2f;
     public LayerMask groundLayer;
+    public LayerMask plateformLayer;
 
     private Animator animator;
     private SpriteRenderer sprite;
@@ -46,9 +48,10 @@ public class Player : MonoBehaviour
         else if (rb.linearVelocity.x > 0) sprite.flipX = false; 
 
         animator.SetFloat("Speed", Mathf.Abs( rb.linearVelocity.x));
-        animator.SetBool("IsJump", !isGrounded);
+        if(isGrounded || onPlateform) animator.SetBool("IsJump" = false);
+        else animator.SetBool("IsJump" = true);
 
-        if(Input.GetKeyDown(KeyCode.Space) && isGrounded)
+        if (Input.GetKeyDown(KeyCode.Space) && (isGrounded || onPlateform))
         {
             rb.linearVelocity = new Vector2(rb.linearVelocity.x, jumpForce);
         }
@@ -62,6 +65,12 @@ public class Player : MonoBehaviour
     private void FixedUpdate()
     {
         isGrounded = Physics2D.OverlapCircle(groundCheck.position, groundCheckRadius, groundLayer);
+        onPlateform = Physics2D.OverlapCircle(groundCheck.position, groundCheckRadius, plateformLayer);
+
+        Collider2D plateform = Physics2D.OverlapCircle(groundCheck.position, groundCheckRadius, plateformLayer);
+        if (onPlateform) transform.SetParent(plateform.position);
+        else transform.SetParent(null);
+
         if (isGrounded) gettingKnockback = false; 
     }
 
@@ -73,16 +82,16 @@ public class Player : MonoBehaviour
             Destroy(temp, 1.0f);
             Destroy(collision.gameObject);
         }
-        else if (collision.gameObject.CompareTag("Enemy"))
+        else if (collision.gameObject.CompareTag("Enemy") && (isGrounded || onPlateform))
         {
             gettingKnockback = true; 
             if(collision.transform.position.x < transform.position.x)
             {
-                rb.linearVelocity = new Vector2(knockbackForce, jumpForce);
+                rb.linearVelocity = new Vector2(knockbackForce, knockbackForce);
             }
             else
             {
-                rb.linearVelocity = new Vector2(-knockbackForce, jumpForce);
+                rb.linearVelocity = new Vector2(-knockbackForce, knockbackForce);
             }
         }
     }
